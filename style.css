@@ -1,0 +1,93 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: radial-gradient(circle at center, #0a0028, #000000);
+  color: #fff;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  text-align: center;
+  position: relative;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+  letter-spacing: 3px;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(0,0,0,0.6);
+  padding: 10px 24px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  border: 2px solid #00ffff;
+  box-shadow: 0 0 20px #00ffff;
+}
+
+canvas {
+  border: 3px solid #00ffff;
+  border-radius: 14px;
+  box-shadow: 0 0 40px #00ffff, 0 0 80px rgba(255,0,255,0.4);
+  background: #000814;
+  display: block;
+}
+
+.screen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10,0,40,0.96);
+  padding: 36px 52px;
+  border-radius: 18px;
+  border: 3px solid #ff00ff;
+  box-shadow: 0 0 50px #ff00ff;
+  text-align: center;
+  min-width: 360px;
+}
+
+.screen h2 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  color: #00ffff;
+  text-shadow: 0 0 14px #00ffff;
+}
+
+.screen p {
+  font-size: 1.1rem;
+  margin-bottom: 22px;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+button {
+  background: linear-gradient(#ff00ff, #00ffff);
+  color: white;
+  border: none;
+  padding: 13px 36px;
+  font-size: 1.1rem;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 0 25px #ff00ff;
+  transition: all 0.3s;
+  display: block;
+  margin: 8px auto;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 45px #00ffff;
+}
+
+.hidden { display: none !important; }

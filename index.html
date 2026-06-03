@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌌 Космический Сборщик Энергии</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- АВТОРИЗАЦИЯ ---- */
+    #authScreen {
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:radial-gradient(circle at center,#0a0028,#000);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;
+    }
+    #authScreen h1 { font-size:2.2rem;color:#00ffff;text-shadow:0 0 20px #00ffff,0 0 40px #ff00ff;letter-spacing:4px;margin-bottom:6px; }
+    #authScreen p { color:#888;margin-bottom:28px;font-size:0.9rem; }
+    .auth-box {
+      background:rgba(0,0,40,0.95);border:2px solid #00ffff;border-radius:18px;
+      padding:32px 40px;width:340px;text-align:center;box-shadow:0 0 40px #00ffff44;
+    }
+    .auth-tabs { display:flex;margin-bottom:24px;border-radius:10px;overflow:hidden;border:1px solid #00ffff44; }
+    .auth-tab { flex:1;padding:10px;cursor:pointer;background:transparent;color:#888;font-size:1rem;border:none;transition:all 0.2s; }
+    .auth-tab.active { background:rgba(0,255,255,0.1);color:#00ffff; }
+    .auth-input {
+      width:100%;padding:11px 14px;margin-bottom:12px;
+      background:rgba(0,0,30,0.8);border:1px solid #00ffff44;border-radius:10px;
+      color:#fff;font-size:1rem;outline:none;transition:border 0.2s;
+    }
+    .auth-input:focus { border-color:#00ffff; }
+    .auth-btn {
+      width:100%;padding:12px;background:linear-gradient(#ff00ff,#00ffff);
+      color:#fff;border:none;border-radius:10px;font-size:1rem;cursor:pointer;
+      box-shadow:0 0 20px #ff00ff44;transition:all 0.3s;margin-top:4px;
+    }
+    .auth-btn:hover { transform:scale(1.03);box-shadow:0 0 30px #00ffff; }
+    .auth-error { color:#ff4444;font-size:0.85rem;margin-bottom:10px;min-height:18px; }
+    .auth-skip { margin-top:16px;color:#555;font-size:0.82rem;cursor:pointer;text-decoration:underline; }
+    .auth-skip:hover { color:#888; }
+
+    /* ---- МЕНЮ РЕЖИМОВ ---- */
+    #modeScreen {
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:radial-gradient(circle at center,#0a0028,#000);
+      display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;
+    }
+    .user-bar { display:flex;align-items:center;gap:14px;margin-bottom:18px; }
+    .user-bar span { color:#00ffff;font-size:1rem; }
+    .user-bar button { padding:6px 16px;font-size:0.8rem;border-radius:20px;background:rgba(255,0,255,0.2);border:1px solid #ff00ff;color:#ff00ff;cursor:pointer; }
+    #modeScreen h1 { font-size:2.2rem;color:#00ffff;text-shadow:0 0 20px #00ffff,0 0 40px #ff00ff;letter-spacing:4px;margin-bottom:8px; }
+    .mode-cards { display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:24px; }
+    .mode-card { background:rgba(0,0,40,0.9);border:2px solid #00ffff;border-radius:14px;padding:20px 24px;width:170px;text-align:center;cursor:pointer;transition:all 0.3s; }
+    .mode-card:hover { border-color:#ff00ff;box-shadow:0 0 28px #ff00ff;transform:scale(1.06); }
+    .mode-card.maze { border-color:#ffaa00; }
+    .mode-card.maze:hover { box-shadow:0 0 28px #ffaa00; }
+    .mode-card h3 { color:#00ffff;font-size:1rem;margin-bottom:6px; }
+    .mode-card.maze h3 { color:#ffaa00; }
+    .mode-card p { color:#aaa;font-size:0.78rem;margin:0; }
+    .diff { margin-top:8px;font-size:0.72rem;padding:2px 10px;border-radius:20px;display:inline-block; }
+    .diff.easy{background:#003300;color:#00ff88;}
+    .diff.medium{background:#332200;color:#ffaa00;}
+    .diff.hard{background:#330000;color:#ff4444;}
+    .diff.maze-tag{background:#332200;color:#ffaa00;}
+
+    /* ---- ЛИДЕРБОРД ---- */
+    #leaderboardBtn {
+      background:rgba(0,0,40,0.8);border:2px solid #ffaa00;color:#ffaa00;
+      padding:10px 28px;border-radius:30px;cursor:pointer;font-size:0.95rem;
+      transition:all 0.3s;margin-bottom:10px;
+    }
+    #leaderboardBtn:hover { box-shadow:0 0 20px #ffaa00;transform:scale(1.05); }
+    #leaderboardModal {
+      display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;
+    }
+    .lb-box {
+      background:rgba(5,0,30,0.98);border:2px solid #ffaa00;border-radius:18px;
+      padding:30px 36px;width:480px;max-height:80vh;overflow-y:auto;
+      box-shadow:0 0 50px #ffaa0044;
+    }
+    .lb-box h2 { color:#ffaa00;font-size:1.5rem;margin-bottom:18px;text-align:center; }
+    .lb-table { width:100%;border-collapse:collapse; }
+    .lb-table th { color:#00ffff;font-size:0.8rem;padding:6px 8px;border-bottom:1px solid #00ffff44;text-align:left; }
+    .lb-table td { padding:8px 8px;color:#ddd;font-size:0.88rem;border-bottom:1px solid #ffffff10; }
+    .lb-table tr:first-child td { color:#ffff00; }
+    .lb-table tr:nth-child(2) td { color:#aaaaaa; }
+    .lb-table tr:nth-child(3) td { color:#cd7f32; }
+    .lb-close { display:block;margin:18px auto 0;padding:10px 30px;background:linear-gradient(#ff00ff,#00ffff);border:none;border-radius:30px;color:#fff;cursor:pointer;font-size:0.95rem; }
+
+    /* ---- МОДИФИКАТОРЫ ---- */
+    #modScreen {
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,20,0.97);display:none;
+      flex-direction:column;align-items:center;justify-content:center;z-index:100;
+    }
+    #modScreen h2 { color:#00ffff;font-size:1.6rem;margin-bottom:4px;text-shadow:0 0 14px #00ffff; }
+    #modScreen p { color:#aaa;font-size:0.85rem;margin-bottom:18px; }
+    .mod-grid { display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:680px;margin-bottom:22px; }
+    .mod-btn { background:rgba(0,0,40,0.9);border:2px solid #444;border-radius:12px;padding:12px 16px;width:145px;text-align:center;cursor:pointer;transition:all 0.22s; }
+    .mod-btn:hover { border-color:#00ffff;box-shadow:0 0 16px #00ffff44; }
+    .mod-btn.active { border-color:#00ffff;box-shadow:0 0 16px #00ffff;background:rgba(0,40,80,0.9); }
+    .mod-btn .icon { font-size:1.6rem;display:block;margin-bottom:5px; }
+    .mod-btn .name { color:#fff;font-size:0.82rem;font-weight:bold; }
+    .mod-btn .desc { color:#777;font-size:0.7rem;margin-top:3px; }
+    #startModBtn { background:linear-gradient(#ff00ff,#00ffff);color:#fff;border:none;padding:13px 46px;font-size:1.1rem;border-radius:50px;cursor:pointer;box-shadow:0 0 22px #ff00ff;transition:all 0.3s; }
+    #startModBtn:hover { transform:scale(1.07);box-shadow:0 0 38px #00ffff; }
+    #backToModeBtn { background:transparent;border:1px solid #444;color:#888;padding:8px 20px;border-radius:20px;cursor:pointer;font-size:0.82rem;margin-top:10px; }
+
+    /* ---- HUD модов ---- */
+    #activeMods { position:absolute;top:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;max-width:190px;justify-content:flex-end; }
+    .active-mod-badge { background:rgba(0,0,40,0.85);border:1px solid #00ffff;border-radius:8px;padding:2px 7px;font-size:0.72rem;color:#00ffff; }
+
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div id="authScreen">
+  <h1>🌌 КОСМИЧЕСКИЙ СБОРЩИК</h1>
+  <p>Войди или зарегистрируйся чтобы сохранять рекорды</p>
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Вход</button>
+      <button class="auth-tab" onclick="switchTab('register')">Регистрация</button>
+    </div>
+    <div class="auth-error" id="authError"></div>
+    <input class="auth-input" id="authUsername" type="text" placeholder="Имя пользователя" autocomplete="off">
+    <input class="auth-input" id="authPassword" type="password" placeholder="Пароль">
+    <button class="auth-btn" id="authSubmitBtn" onclick="submitAuth()">Войти</button>
+    <div class="auth-skip" onclick="skipAuth()">Играть без регистрации</div>
+  </div>
+</div>
+
+<!-- МЕНЮ ВЫБОРА РЕЖИМА -->
+<div id="modeScreen">
+  <div class="user-bar">
+    <span id="userGreeting"></span>
+    <button onclick="logout()">Выйти</button>
+  </div>
+  <h1>🌌 КОСМИЧЕСКИЙ СБОРЩИК</h1>
+  <div style="margin-bottom:18px">
+    <button id="leaderboardBtn" onclick="showLeaderboard()">🏆 Таблица лидеров</button>
+  </div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="selectMode('easy')">
+      <h3>🟢 Лёгкий</h3>
+      <p>Больше времени, меньше врагов</p>
+      <span class="diff easy">EASY</span>
+    </div>
+    <div class="mode-card" onclick="selectMode('normal')">
+      <h3>🔵 Обычный</h3>
+      <p>Стандартный режим</p>
+      <span class="diff medium">NORMAL</span>
+    </div>
+    <div class="mode-card" onclick="selectMode('hard')">
+      <h3>🔴 Хардкор</h3>
+      <p>Мало времени, быстрые враги</p>
+      <span class="diff hard">HARD</span>
+    </div>
+    <div class="mode-card maze" onclick="selectMode('maze')">
+      <h3>🌀 Лабиринт</h3>
+      <p>Собери все точки, найди выход. Босс в конце!</p>
+      <span class="diff maze-tag">MAZE</span>
+    </div>
+  </div>
+</div>
+
+<!-- ЛИДЕРБОРД -->
+<div id="leaderboardModal">
+  <div class="lb-box">
+    <h2>🏆 Таблица лидеров</h2>
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Игрок</th><th>Рекорд</th><th>Уровень</th><th>Игр</th></tr></thead>
+      <tbody id="lbBody"><tr><td colspan="5" style="text-align:center;color:#555">Загрузка...</td></tr></tbody>
+    </table>
+    <button class="lb-close" onclick="closeLeaderboard()">Закрыть</button>
+  </div>
+</div>
+
+<!-- МОДИФИКАТОРЫ -->
+<div id="modScreen">
+  <h2>⚡ Модификаторы</h2>
+  <p>Выбери до 3 модификаторов</p>
+  <div class="mod-grid">
+    <div class="mod-btn" id="mod-shield" onclick="toggleMod('shield')">
+      <span class="icon">🛡️</span><div class="name">Щит</div><div class="desc">1 раз поглощает урон</div>
+    </div>
+    <div class="mod-btn" id="mod-speed" onclick="toggleMod('speed')">
+      <span class="icon">⚡</span><div class="name">Ускорение</div><div class="desc">+40% скорость</div>
+    </div>
+    <div class="mod-btn" id="mod-magnet" onclick="toggleMod('magnet')">
+      <span class="icon">🧲</span><div class="name">Магнит</div><div class="desc">Кристаллы летят к тебе</div>
+    </div>
+    <div class="mod-btn" id="mod-double" onclick="toggleMod('double')">
+      <span class="icon">👓</span><div class="name">Двойные очки</div><div class="desc">x2 за кристалл</div>
+    </div>
+    <div class="mod-btn" id="mod-freeze" onclick="toggleMod('freeze')">
+      <span class="icon">❄️</span><div class="name">Заморозка</div><div class="desc">Враги -50% скорость</div>
+    </div>
+    <div class="mod-btn" id="mod-ghost" onclick="toggleMod('ghost')">
+      <span class="icon">👻</span><div class="name">Призрак</div><div class="desc">Сквозь дыры без урона</div>
+    </div>
+    <div class="mod-btn" id="mod-bomb" onclick="toggleMod('bomb')">
+      <span class="icon">💣</span><div class="name">Взрыв</div><div class="desc">Пробел — взрыв (3 раза)</div>
+    </div>
+    <div class="mod-btn" id="mod-regen" onclick="toggleMod('regen')">
+      <span class="icon">💚</span><div class="name">Регенерация</div><div class="desc">+2 энергии каждые 2с</div>
+    </div>
+  </div>
+  <button id="startModBtn" onclick="startGameWithMods()">СТАРТ 🚀</button>
+  <button id="backToModeBtn" onclick="backToMode()">← Назад</button>
+</div>
+
+<!-- ИГРА -->
+<div class="container" id="gameContainer" style="display:none">
+  <h1>🌌 КОСМИЧЕСКИЙ СБОРЩИК ЭНЕРГИИ</h1>
+  <div class="hud">
+    <div>Энергия: <span id="energy">800</span></div>
+    <div>Время: <span id="time">60</span>с</div>
+    <div>Уровень: <span id="levelNum">1</span></div>
+    <div>Рекорд: <span id="highscore">0</span></div>
+  </div>
+  <div style="position:relative;display:inline-block">
+    <canvas id="canvas" width="800" height="500"></canvas>
+    <div id="activeMods"></div>
+  </div>
+  <div id="startScreen" class="screen hidden">
+    <h2>Готов к миссии?</h2>
+    <p>Мышь или WASD для управления</p>
+    <button onclick="startGame()">СТАРТ МИССИЮ</button>
+  </div>
+  <div id="gameOverScreen" class="screen hidden">
+    <h2>Миссия завершена</h2>
+    <p>Набрано очков: <span id="finalScore">0</span><br>
+    <small id="newRecordMsg" style="color:#ffff00;display:none">🏆 Новый рекорд!</small></p>
+    <button onclick="goToMenu()">В МЕНЮ</button>
+    <button onclick="restartGame()">ИГРАТЬ СНОВА</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+// ---- АВТОРИЗАЦИЯ ----
+let currentTab = 'login';
+let authToken = localStorage.getItem('gameToken');
+let currentUser = localStorage.getItem('gameUser');
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('authSubmitBtn').textContent = tab==='login' ? 'Войти' : 'Зарегистрироваться';
+  document.getElementById('authError').textContent = '';
+}
+
+async function submitAuth() {
+  const username = document.getElementById('authUsername').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+  if (!username || !password) { errEl.textContent = 'Заполни все поля'; return; }
+  try {
+    const res = await fetch(`/api/${currentTab}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username, password})
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error; return; }
+    authToken = data.token;
+    currentUser = data.username;
+    localStorage.setItem('gameToken', authToken);
+    localStorage.setItem('gameUser', currentUser);
+    enterGame();
+  } catch(e) { errEl.textContent = 'Ошибка соединения с сервером'; }
+}
+
+function skipAuth() {
+  authToken = null; currentUser = 'Гость';
+  enterGame();
+}
+
+function enterGame() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('modeScreen').style.display = 'flex';
+  document.getElementById('userGreeting').textContent = `👾 ${currentUser}`;
+}
+
+function logout() {
+  localStorage.removeItem('gameToken');
+  localStorage.removeItem('gameUser');
+  authToken = null; currentUser = null;
+  document.getElementById('modeScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+// Автовход если есть токен
+if (authToken && currentUser) enterGame();
+
+// ---- ЛИДЕРБОРД ----
+async function showLeaderboard() {
+  document.getElementById('leaderboardModal').style.display = 'flex';
+  const body = document.getElementById('lbBody');
+  body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#555">Загрузка...</td></tr>';
+  try {
+    const res = await fetch('/api/leaderboard');
+    const data = await res.json();
+    if (!data.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#555">Пока нет записей</td></tr>'; return; }
+    const medals = ['🥇','🥈','🥉'];
+    body.innerHTML = data.map((r,i) => `
+      <tr>
+        <td>${medals[i]||i+1}</td>
+        <td>${r.username}</td>
+        <td>${r.best_score.toLocaleString()}</td>
+        <td>${r.best_level}</td>
+        <td>${r.games_played}</td>
+      </tr>`).join('');
+  } catch(e) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#f44">Ошибка загрузки</td></tr>'; }
+}
+
+function closeLeaderboard() {
+  document.getElementById('leaderboardModal').style.display = 'none';
+}
+
+// ---- СОХРАНЕНИЕ СЧЁТА ----
+async function saveScoreToServer(score, level, mode) {
+  if (!authToken) return;
+  try {
+    await fetch('/api/score', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+authToken},
+      body: JSON.stringify({score, level, mode})
+    });
+  } catch(e) {}
+}
+
+// ---- МЕНЮ ----
+function backToMode() {
+  document.getElementById('modScreen').style.display = 'none';
+  document.getElementById('modeScreen').style.display = 'flex';
+}
+
+// Перехват endGame для сохранения в БД
+const _origEndGame = window.endGame;
+</script>
+</body>
+</html>
